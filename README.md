@@ -12,6 +12,8 @@ A global documentation for the project is available at [docs.realworld.show](htt
 
 # Getting started
 
+This app uses Angular 22 and needs Node `^22.22.3 || ^24.15.0 || >=26.0.0` and [Bun](https://bun.sh).
+
 Make sure you have the [Angular CLI](https://github.com/angular/angular-cli#installation) installed globally. You can `bun install` to resolve all dependencies (should take a couple of seconds).
 
 Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
