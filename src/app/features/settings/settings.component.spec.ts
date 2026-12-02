@@ -54,8 +54,24 @@ describe('SettingsComponent', () => {
     fixture.componentInstance.settingsForm.patchValue({ username: 'jane2', password: 'secret' });
     fixture.componentInstance.submitForm();
 
-    expect(userService.update).toHaveBeenCalledWith(expect.objectContaining({ username: 'jane2' }));
+    expect(userService.update).toHaveBeenCalledWith(expect.objectContaining({ username: 'jane2', password: 'secret' }));
     expect(router.navigate).toHaveBeenCalledWith(['/profile/', 'jane2']);
+  });
+
+  it('does not send an empty password', () => {
+    userService.update.mockReturnValue(of({ user: makeUser() }));
+    const fixture = setup(makeUser());
+
+    fixture.componentInstance.settingsForm.patchValue({ bio: 'new bio' });
+    fixture.componentInstance.submitForm();
+
+    const payload = userService.update.mock.calls[0][0];
+    expect(payload).toMatchObject({ bio: 'new bio', username: 'jane' });
+    expect(payload).not.toHaveProperty('password');
+  });
+
+  it('is valid without a new password', () => {
+    expect(setup(makeUser()).componentInstance.settingsForm.valid).toBe(true);
   });
 
   it('shows the server errors when saving fails', () => {
