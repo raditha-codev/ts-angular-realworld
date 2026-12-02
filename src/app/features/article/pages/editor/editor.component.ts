@@ -21,6 +21,11 @@ interface ArticleForm {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class EditorComponent implements OnInit {
+  private readonly articleService = inject(ArticlesService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly userService = inject(UserService);
+
   tagList = signal<string[]>([]);
   articleForm: UntypedFormGroup = new FormGroup<ArticleForm>({
     title: new FormControl('', { nonNullable: true }),
@@ -32,13 +37,6 @@ export default class EditorComponent implements OnInit {
   errors = signal<Errors | null>(null);
   isSubmitting = signal(false);
   destroyRef = inject(DestroyRef);
-
-  constructor(
-    private readonly articleService: ArticlesService,
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly userService: UserService,
-  ) {}
 
   ngOnInit() {
     if (this.route.snapshot.params['slug']) {

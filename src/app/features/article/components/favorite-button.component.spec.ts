@@ -36,7 +36,7 @@ describe('FavoriteButtonComponent', () => {
 
   function render(favorited = false) {
     const fixture = TestBed.createComponent(FavoriteButtonComponent);
-    fixture.componentInstance.article = makeArticle({ favorited });
+    fixture.componentRef.setInput('article', makeArticle({ favorited }));
     fixture.detectChanges();
     return fixture;
   }

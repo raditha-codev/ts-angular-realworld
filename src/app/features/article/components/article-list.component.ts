@@ -2,19 +2,17 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  EventEmitter,
   inject,
-  Input,
   OnChanges,
-  Output,
   signal,
   SimpleChanges,
+  output,
+  input,
 } from '@angular/core';
 import { ArticlesService } from '../services/articles.service';
 import { ArticleListConfig } from '../models/article-list-config.model';
 import { Article } from '../models/article.model';
 import { ArticlePreviewComponent } from './article-preview.component';
-import { NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LoadingState } from '../../../core/models/loading-state.model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -31,7 +29,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
         <app-article-preview [articleInput]="article" />
       } @empty {
         <div class="article-preview empty-feed-message">
-          @if (isFollowingFeed) {
+          @if (isFollowingFeed()) {
             Your feed is empty. Follow some users to see their articles here, or check out the
             <a routerLink="/">Global Feed</a>!
           } @else {
@@ -43,7 +41,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
       <nav>
         <ul class="pagination">
           @for (pageNumber of totalPages(); track pageNumber) {
-            <li class="page-item" [ngClass]="{ active: pageNumber === page() }">
+            <li class="page-item" [class.active]="pageNumber === page()">
               <button class="page-link" (click)="setPageTo(pageNumber)">
                 {{ pageNumber }}
               </button>
@@ -53,7 +51,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
       </nav>
     }
   `,
-  imports: [ArticlePreviewComponent, NgClass, RouterLink],
+  imports: [ArticlePreviewComponent, RouterLink],
   styles: `
     .page-link {
       cursor: pointer;
@@ -62,6 +60,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArticleListComponent implements OnChanges {
+  private articlesService = inject(ArticlesService);
+
   query!: ArticleListConfig;
   results = signal<Article[]>([]);
   page = signal(1);
@@ -70,11 +70,11 @@ export class ArticleListComponent implements OnChanges {
   LoadingState = LoadingState;
   destroyRef = inject(DestroyRef);
 
-  @Input() limit!: number;
-  @Input() config!: ArticleListConfig;
-  @Input() currentPage = 1;
-  @Input() isFollowingFeed = false;
-  @Output() pageChange = new EventEmitter<number>();
+  readonly limit = input.required<number>();
+  readonly config = input.required<ArticleListConfig>();
+  readonly currentPage = input(1);
+  readonly isFollowingFeed = input(false);
+  readonly pageChange = output<number>();
 
   ngOnChanges(changes: SimpleChanges): void {
     const configChange = changes['config'];
@@ -98,8 +98,6 @@ export class ArticleListComponent implements OnChanges {
     }
   }
 
-  constructor(private articlesService: ArticlesService) {}
-
   setPageTo(pageNumber: number) {
     if (pageNumber !== this.page()) {
       this.page.set(pageNumber);
@@ -113,9 +111,10 @@ export class ArticleListComponent implements OnChanges {
     this.results.set([]);
 
     // Create limit and offset filter (if necessary)
-    if (this.limit) {
-      this.query.filters.limit = this.limit;
-      this.query.filters.offset = this.limit * (this.page() - 1);
+    const limit = this.limit();
+    if (limit) {
+      this.query.filters.limit = limit;
+      this.query.filters.offset = limit * (this.page() - 1);
     }
 
     this.articlesService
@@ -127,7 +126,7 @@ export class ArticleListComponent implements OnChanges {
 
         // Used from http://www.jstips.co/en/create-range-0...n-easily-using-one-line/
         this.totalPages.set(
-          Array.from(new Array(Math.ceil(data.articlesCount / this.limit)), (val, index) => index + 1),
+          Array.from(new Array(Math.ceil(data.articlesCount / this.limit())), (val, index) => index + 1),
         );
       });
   }

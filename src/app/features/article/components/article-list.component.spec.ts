@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
-import { SimpleChange } from '@angular/core';
 import { configureTestBed } from '../../../../testing/test-bed';
 import { makeArticle } from '../../../../testing/fixtures';
 import { ArticleListComponent } from './article-list.component';
@@ -31,18 +30,12 @@ describe('ArticleListComponent', () => {
 
   function render(inputs: { limit?: number; isFollowingFeed?: boolean; currentPage?: number } = {}) {
     const fixture = TestBed.createComponent(ArticleListComponent);
-    const component = fixture.componentInstance;
-    component.limit = inputs.limit ?? 10;
-    component.isFollowingFeed = inputs.isFollowingFeed ?? false;
-    component.config = config;
-    const changes: Record<string, SimpleChange> = {
-      config: new SimpleChange(undefined, config, true),
-    };
+    fixture.componentRef.setInput('limit', inputs.limit ?? 10);
+    fixture.componentRef.setInput('isFollowingFeed', inputs.isFollowingFeed ?? false);
+    fixture.componentRef.setInput('config', config);
     if (inputs.currentPage) {
-      component.currentPage = inputs.currentPage;
-      changes['currentPage'] = new SimpleChange(undefined, inputs.currentPage, true);
+      fixture.componentRef.setInput('currentPage', inputs.currentPage);
     }
-    component.ngOnChanges(changes);
     fixture.detectChanges();
     return fixture;
   }

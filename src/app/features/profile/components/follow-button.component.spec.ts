@@ -36,7 +36,7 @@ describe('FollowButtonComponent', () => {
 
   function render(following = false) {
     const fixture = TestBed.createComponent(FollowButtonComponent);
-    fixture.componentInstance.profile = makeProfile({ following });
+    fixture.componentRef.setInput('profile', makeProfile({ following }));
     fixture.detectChanges();
     return fixture;
   }

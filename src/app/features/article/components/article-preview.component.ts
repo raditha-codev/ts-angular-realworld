@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
 import { Article } from '../models/article.model';
 import { ArticleMetaComponent } from './article-meta.component';
 import { RouterLink } from '@angular/router';
@@ -33,12 +33,8 @@ import { FavoriteButtonComponent } from './favorite-button.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArticlePreviewComponent {
-  article = signal<Article>(null!);
-
-  @Input({ required: true })
-  set articleInput(value: Article) {
-    this.article.set(value);
-  }
+  readonly articleInput = input.required<Article>();
+  readonly article = linkedSignal(() => this.articleInput());
 
   toggleFavorite(favorited: boolean): void {
     this.article.update(article => ({

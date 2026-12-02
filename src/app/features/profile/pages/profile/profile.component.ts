@@ -26,17 +26,15 @@ import { DefaultImagePipe } from '../../../../shared/pipes/default-image.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly userService = inject(UserService);
+  private readonly profileService = inject(ProfileService);
+
   profile = signal<Profile | null>(null);
   isUser = signal(false);
   errors = signal<Errors | null>(null);
   destroyRef = inject(DestroyRef);
-
-  constructor(
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly userService: UserService,
-    private readonly profileService: ProfileService,
-  ) {}
 
   ngOnInit() {
     this.profileService

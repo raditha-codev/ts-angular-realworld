@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { UserService } from '../../../core/auth/services/user.service';
 import { User } from '../../../core/auth/user.model';
 import { RouterLink } from '@angular/router';
@@ -10,7 +10,7 @@ import { DefaultImagePipe } from '../../../shared/pipes/default-image.pipe';
 @Component({
   selector: 'app-article-comment',
   template: `
-    @if (comment) {
+    @if (comment(); as comment) {
       <div class="card">
         <div class="card-block">
           <p class="card-text">
@@ -41,10 +41,10 @@ import { DefaultImagePipe } from '../../../shared/pipes/default-image.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArticleCommentComponent {
-  @Input() comment!: Comment;
-  @Output() delete = new EventEmitter<boolean>();
+  readonly comment = input.required<Comment>();
+  readonly delete = output<boolean>();
 
   canModify$ = inject(UserService).currentUser.pipe(
-    map((userData: User | null) => userData?.username === this.comment.author.username),
+    map((userData: User | null) => userData?.username === this.comment().author.username),
   );
 }

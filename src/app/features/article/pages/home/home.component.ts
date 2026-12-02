@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal 
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TagsService } from '../../services/tags.service';
 import { ArticleListConfig } from '../../models/article-list-config.model';
-import { NgClass } from '@angular/common';
 import { ArticleListComponent } from '../../components/article-list.component';
 import { combineLatest } from 'rxjs';
 import { tap } from 'rxjs/operators';
@@ -15,10 +14,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'app-home-page',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
-  imports: [NgClass, ArticleListComponent, RxLet, IfAuthenticatedDirective, RouterLink],
+  imports: [ArticleListComponent, RxLet, IfAuthenticatedDirective, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class HomeComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly userService = inject(UserService);
+
   isAuthenticated = signal(false);
   listConfig = signal<ArticleListConfig>({
     type: 'all',
@@ -31,12 +34,6 @@ export default class HomeComponent implements OnInit {
   tagsLoaded = signal(false);
   isFollowingFeed = signal(false);
   destroyRef = inject(DestroyRef);
-
-  constructor(
-    private readonly router: Router,
-    private readonly route: ActivatedRoute,
-    private readonly userService: UserService,
-  ) {}
 
   ngOnInit(): void {
     combineLatest([this.userService.isAuthenticated, this.route.params, this.route.queryParams])

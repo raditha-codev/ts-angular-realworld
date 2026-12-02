@@ -15,14 +15,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class ProfileArticlesComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private readonly profileService = inject(ProfileService);
+
   profile = signal<Profile | null>(null);
   articlesConfig = signal<ArticleListConfig | null>(null);
   destroyRef = inject(DestroyRef);
-
-  constructor(
-    private route: ActivatedRoute,
-    private readonly profileService: ProfileService,
-  ) {}
 
   ngOnInit(): void {
     this.profileService
