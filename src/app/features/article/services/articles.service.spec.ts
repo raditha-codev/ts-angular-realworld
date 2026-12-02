@@ -1,19 +1,13 @@
-import 'zone.js';
-import 'zone.js/testing';
-import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest';
-import { TestBed, getTestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { configureTestBed } from '../../../../testing/test-bed';
 import { firstValueFrom } from 'rxjs';
 import { ArticlesService } from './articles.service';
 import { Article } from '../models/article.model';
 import { ArticleListConfig } from '../models/article-list-config.model';
 
 describe('ArticlesService', () => {
-  beforeAll(() => {
-    getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
-  });
-
   let service: ArticlesService;
   let httpMock: HttpTestingController;
 
@@ -45,10 +39,7 @@ describe('ArticlesService', () => {
   ];
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [ArticlesService],
-    });
+    configureTestBed({ providers: [ArticlesService] });
     service = TestBed.inject(ArticlesService);
     httpMock = TestBed.inject(HttpTestingController);
   });

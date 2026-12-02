@@ -1,18 +1,12 @@
-import 'zone.js';
-import 'zone.js/testing';
-import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest';
-import { TestBed, getTestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { configureTestBed } from '../../../../testing/test-bed';
 import { firstValueFrom } from 'rxjs';
 import { ProfileService } from './profile.service';
 import { Profile } from '../models/profile.model';
 
 describe('ProfileService', () => {
-  beforeAll(() => {
-    getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
-  });
-
   let service: ProfileService;
   let httpMock: HttpTestingController;
 
@@ -24,10 +18,7 @@ describe('ProfileService', () => {
   };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [ProfileService],
-    });
+    configureTestBed({ providers: [ProfileService] });
 
     service = TestBed.inject(ProfileService);
     httpMock = TestBed.inject(HttpTestingController);

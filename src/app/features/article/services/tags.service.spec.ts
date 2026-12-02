@@ -1,27 +1,18 @@
-import 'zone.js';
-import 'zone.js/testing';
-import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest';
-import { TestBed, getTestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { configureTestBed } from '../../../../testing/test-bed';
 import { firstValueFrom } from 'rxjs';
 import { TagsService } from './tags.service';
 
 describe('TagsService', () => {
-  beforeAll(() => {
-    getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
-  });
-
   let service: TagsService;
   let httpMock: HttpTestingController;
 
   const mockTags: string[] = ['angular', 'typescript', 'testing', 'rxjs', 'javascript'];
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [TagsService],
-    });
+    configureTestBed({ providers: [TagsService] });
 
     service = TestBed.inject(TagsService);
     httpMock = TestBed.inject(HttpTestingController);

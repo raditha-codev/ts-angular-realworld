@@ -1,16 +1,4 @@
-import 'zone.js';
-import 'zone.js/testing';
-import { getTestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
-
-console.log('🚀 Test setup file is being loaded!');
-
-// Initialize the Angular testing environment once
-try {
-  getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting(), {
-    teardown: { destroyAfterEach: true },
-  });
-  console.log('✅ TestBed initialized successfully');
-} catch (error) {
-  console.error('❌ TestBed initialization failed:', error);
-}
+// The app is zoneless, so zone.js is deliberately not imported here.
+// The Angular testing environment is initialized from src/testing/test-bed.ts,
+// which shares a module instance with the specs that import it.
+import '@angular/compiler';
