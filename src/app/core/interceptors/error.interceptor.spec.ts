@@ -33,7 +33,7 @@ describe('errorInterceptor', () => {
     TestBed.resetTestingModule();
   });
 
-  async function failing(url: string, status: number, body: unknown) {
+  async function failing(url: string, status: number, body: string | object | null) {
     const promise = firstValueFrom(http.get(url)).catch(err => err);
     httpMock.expectOne(url).flush(body, { status, statusText: 'error' });
     return promise;

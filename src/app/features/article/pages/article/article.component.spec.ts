@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -14,7 +14,7 @@ import { User } from '../../../../core/auth/user.model';
 describe('ArticleComponent', () => {
   const articlesService = { get: vi.fn(), delete: vi.fn(), favorite: vi.fn(), unfavorite: vi.fn() };
   const commentsService = { getAll: vi.fn(), add: vi.fn(), delete: vi.fn() };
-  let navigate: ReturnType<typeof vi.fn>;
+  let navigate: Mock<Router['navigate']>;
   let currentUser: User | null = null;
 
   function setup() {
@@ -31,7 +31,7 @@ describe('ArticleComponent', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { params: { slug: 'how-to-train-your-dragon' } } } },
       ],
     });
-    navigate = vi.fn();
+    navigate = vi.fn<Router['navigate']>().mockResolvedValue(true);
     vi.spyOn(TestBed.inject(Router), 'navigate').mockImplementation(navigate);
     const fixture = TestBed.createComponent(ArticleComponent);
     fixture.detectChanges();

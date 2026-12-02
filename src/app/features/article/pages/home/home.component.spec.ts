@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
@@ -12,7 +12,7 @@ import { UserService } from '../../../../core/auth/services/user.service';
 describe('HomeComponent', () => {
   const tagsService = { getAll: vi.fn() };
   const articlesService = { query: vi.fn() };
-  let navigate: ReturnType<typeof vi.fn>;
+  let navigate: Mock<Router['navigate']>;
   let snapshotQueryParams: Record<string, string>;
 
   function setup(
@@ -41,7 +41,7 @@ describe('HomeComponent', () => {
         },
       ],
     });
-    navigate = vi.fn();
+    navigate = vi.fn<Router['navigate']>().mockResolvedValue(true);
     vi.spyOn(TestBed.inject(Router), 'navigate').mockImplementation(navigate);
     const fixture = TestBed.createComponent(HomeComponent);
     fixture.detectChanges();
