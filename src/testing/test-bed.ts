@@ -7,7 +7,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 let initialized = false;
 
-function initTestEnvironmentOnce(): void {
+export function initAngularTestEnvironment(): void {
   if (initialized) return;
   getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting(), {
     teardown: { destroyAfterEach: true },
@@ -20,7 +20,7 @@ function initTestEnvironmentOnce(): void {
  * detection plus HttpClient backed by the testing backend.
  */
 export function configureTestBed(options: { providers?: Provider[]; imports?: Type<unknown>[] } = {}): void {
-  initTestEnvironmentOnce();
+  initAngularTestEnvironment();
   TestBed.configureTestingModule({
     imports: options.imports ?? [],
     providers: [
