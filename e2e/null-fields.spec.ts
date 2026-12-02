@@ -3,6 +3,7 @@ import { register, login, generateUniqueUser } from './helpers/auth';
 import { registerUserViaAPI, updateUserViaAPI, createArticleViaAPI } from './helpers/api';
 import { createArticle, generateUniqueArticle } from './helpers/articles';
 import { addComment } from './helpers/comments';
+import { getToken } from './helpers/debug';
 
 /**
  * Tests for null/empty image and bio field handling.
@@ -135,7 +136,7 @@ test.describe('Null/Empty Image and Bio Handling', () => {
     // must be created and viewed by the same user (who has no image).
     const author = generateUniqueUser();
     await register(page, author.username, author.email, author.password);
-    const token = await page.evaluate(() => localStorage.getItem('jwtToken'));
+    const token = await getToken(page);
     const uniqueId = Date.now();
     await createArticleViaAPI(page.request, token!, {
       title: `Null avatar test ${uniqueId}`,
