@@ -2,6 +2,9 @@ import { defineConfig } from 'vitest/config';
 import angular from '@analogjs/vite-plugin-angular';
 import { fileURLToPath } from 'node:url';
 
+// Specs assert DatePipe output, which uses the local time zone.
+process.env.TZ = 'UTC';
+
 export default defineConfig({
   plugins: [angular()],
   test: {
