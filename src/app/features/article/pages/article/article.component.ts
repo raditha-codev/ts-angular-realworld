@@ -7,7 +7,7 @@ import { ArticlesService } from '../../services/articles.service';
 import { CommentsService } from '../../services/comments.service';
 import { UserService } from '../../../../core/auth/services/user.service';
 import { ArticleMetaComponent } from '../../components/article-meta.component';
-import { AsyncPipe, NgClass } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { MarkdownPipe } from '../../../../shared/pipes/markdown.pipe';
 import { ListErrorsComponent } from '../../../../shared/components/list-errors.component';
 import { ArticleCommentComponent } from '../../components/article-comment.component';
@@ -28,7 +28,6 @@ import { DefaultImagePipe } from '../../../../shared/pipes/default-image.pipe';
   imports: [
     ArticleMetaComponent,
     RouterLink,
-    NgClass,
     FollowButtonComponent,
     FavoriteButtonComponent,
     MarkdownPipe,
@@ -43,6 +42,12 @@ import { DefaultImagePipe } from '../../../../shared/pipes/default-image.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class ArticleComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly articleService = inject(ArticlesService);
+  private readonly commentsService = inject(CommentsService);
+  private readonly router = inject(Router);
+  private readonly userService = inject(UserService);
+
   article = signal<Article | null>(null);
   currentUser = signal<User | null>(null);
   comments = signal<Comment[]>([]);
@@ -56,14 +61,6 @@ export default class ArticleComponent implements OnInit {
   isSubmitting = signal(false);
   isDeleting = signal(false);
   destroyRef = inject(DestroyRef);
-
-  constructor(
-    private readonly route: ActivatedRoute,
-    private readonly articleService: ArticlesService,
-    private readonly commentsService: CommentsService,
-    private readonly router: Router,
-    private readonly userService: UserService,
-  ) {}
 
   ngOnInit(): void {
     const slug = this.route.snapshot.params['slug'];

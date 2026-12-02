@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Errors } from '../../core/models/errors.model';
 
 @Component({
@@ -7,9 +7,10 @@ import { Errors } from '../../core/models/errors.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListErrorsComponent {
-  errorList: string[] = [];
+  readonly errors = input<Errors | null>(null);
 
-  @Input() set errors(errorList: Errors | null) {
-    this.errorList = errorList ? Object.keys(errorList.errors || {}).map(key => `${key} ${errorList.errors[key]}`) : [];
-  }
+  readonly errorList = computed(() => {
+    const errorList = this.errors();
+    return errorList ? Object.keys(errorList.errors || {}).map(key => `${key} ${errorList.errors[key]}`) : [];
+  });
 }

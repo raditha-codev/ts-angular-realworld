@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, inject, Input, OnInit, signal, TemplateRef, ViewContainerRef } from '@angular/core';
+import { DestroyRef, Directive, inject, input, OnInit, signal, TemplateRef, ViewContainerRef } from '@angular/core';
 import { UserService } from './services/user.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -7,20 +7,19 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   standalone: true,
 })
 export class IfAuthenticatedDirective<T> implements OnInit {
-  destroyRef = inject(DestroyRef);
-  constructor(
-    private templateRef: TemplateRef<T>,
-    private userService: UserService,
-    private viewContainer: ViewContainerRef,
-  ) {}
+  private templateRef = inject<TemplateRef<T>>(TemplateRef);
+  private userService = inject(UserService);
+  private viewContainer = inject(ViewContainerRef);
 
-  condition = signal(false);
+  destroyRef = inject(DestroyRef);
+
+  readonly ifAuthenticated = input(false);
   hasView = signal(false);
 
   ngOnInit() {
     this.userService.isAuthenticated.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((isAuthenticated: boolean) => {
-      const authRequired = isAuthenticated && this.condition();
-      const unauthRequired = !isAuthenticated && !this.condition();
+      const authRequired = isAuthenticated && this.ifAuthenticated();
+      const unauthRequired = !isAuthenticated && !this.ifAuthenticated();
 
       if ((authRequired || unauthRequired) && !this.hasView()) {
         this.viewContainer.createEmbeddedView(this.templateRef);
@@ -30,9 +29,5 @@ export class IfAuthenticatedDirective<T> implements OnInit {
         this.hasView.set(false);
       }
     });
-  }
-
-  @Input() set ifAuthenticated(condition: boolean) {
-    this.condition.set(condition);
   }
 }

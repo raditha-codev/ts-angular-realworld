@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Article } from '../models/article.model';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -8,16 +8,16 @@ import { DefaultImagePipe } from '../../../shared/pipes/default-image.pipe';
   selector: 'app-article-meta',
   template: `
     <div class="article-meta">
-      <a [routerLink]="['/profile', article.author.username]">
-        <img [src]="article.author.image | defaultImage" />
+      <a [routerLink]="['/profile', article().author.username]">
+        <img [src]="article().author.image | defaultImage" />
       </a>
 
       <div class="info">
-        <a class="author" [routerLink]="['/profile', article.author.username]">
-          {{ article.author.username }}
+        <a class="author" [routerLink]="['/profile', article().author.username]">
+          {{ article().author.username }}
         </a>
         <span class="date">
-          {{ article.createdAt | date: 'longDate' }}
+          {{ article().createdAt | date: 'longDate' }}
         </span>
       </div>
 
@@ -28,5 +28,5 @@ import { DefaultImagePipe } from '../../../shared/pipes/default-image.pipe';
   imports: [RouterLink, DatePipe, DefaultImagePipe],
 })
 export class ArticleMetaComponent {
-  @Input() article!: Article;
+  readonly article = input.required<Article>();
 }

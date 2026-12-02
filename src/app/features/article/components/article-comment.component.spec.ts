@@ -20,7 +20,7 @@ describe('ArticleCommentComponent', () => {
   function render(currentUser: User | null, comment = makeComment()) {
     setup(currentUser);
     const fixture = TestBed.createComponent(ArticleCommentComponent);
-    fixture.componentInstance.comment = comment;
+    fixture.componentRef.setInput('comment', comment);
     fixture.detectChanges();
     return fixture;
   }

@@ -14,7 +14,7 @@
             <li class="nav-item" *ifAuthenticated="true">
               <a
                 class="nav-link"
-                [ngClass]="{ active: listConfig().type === 'feed' }"
+                [class.active]="listConfig().type === 'feed'"
                 routerLink="/"
                 [queryParams]="{ feed: 'following' }"
               >
@@ -24,9 +24,7 @@
             <li class="nav-item">
               <a
                 class="nav-link"
-                [ngClass]="{
-                  active: listConfig().type === 'all' && !listConfig().filters.tag,
-                }"
+                [class.active]="listConfig().type === 'all' && !listConfig().filters.tag"
                 routerLink="/"
               >
                 Global Feed

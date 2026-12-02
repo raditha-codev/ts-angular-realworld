@@ -19,6 +19,10 @@ interface AuthForm {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class AuthComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly userService = inject(UserService);
+
   authType = '';
   title = '';
   errors = signal<Errors>({ errors: {} });
@@ -26,11 +30,7 @@ export default class AuthComponent implements OnInit {
   authForm: FormGroup<AuthForm>;
   destroyRef = inject(DestroyRef);
 
-  constructor(
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly userService: UserService,
-  ) {
+  constructor() {
     this.authForm = new FormGroup<AuthForm>({
       email: new FormControl('', {
         validators: [Validators.required],

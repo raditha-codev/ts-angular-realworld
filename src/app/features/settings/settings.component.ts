@@ -22,6 +22,9 @@ interface SettingsForm {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class SettingsComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly userService = inject(UserService);
+
   user!: User;
   settingsForm = new FormGroup<SettingsForm>({
     image: new FormControl('', { nonNullable: true }),
@@ -33,11 +36,6 @@ export default class SettingsComponent implements OnInit {
   errors = signal<Errors | null>(null);
   isSubmitting = signal(false);
   destroyRef = inject(DestroyRef);
-
-  constructor(
-    private readonly router: Router,
-    private readonly userService: UserService,
-  ) {}
 
   ngOnInit(): void {
     const user = this.userService.getCurrentUserSync();

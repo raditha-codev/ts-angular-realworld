@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, BehaviorSubject, EMPTY, Subscription, timer } from 'rxjs';
 
 import { JwtService } from './jwt.service';
@@ -46,6 +46,10 @@ export type AuthState = 'authenticated' | 'unauthenticated' | 'unavailable' | 'l
  */
 @Injectable({ providedIn: 'root' })
 export class UserService {
+  private readonly http = inject(HttpClient);
+  private readonly jwtService = inject(JwtService);
+  private readonly router = inject(Router);
+
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   public currentUser = this.currentUserSubject.asObservable().pipe(distinctUntilChanged());
 
@@ -64,12 +68,6 @@ export class UserService {
 
   private retryAttempt = 0;
   private retrySubscription: Subscription | null = null;
-
-  constructor(
-    private readonly http: HttpClient,
-    private readonly jwtService: JwtService,
-    private readonly router: Router,
-  ) {}
 
   login(credentials: { email: string; password: string }): Observable<{ user: User }> {
     return this.http
