@@ -1,9 +1,7 @@
-import 'zone.js';
-import 'zone.js/testing';
-import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest';
-import { TestBed, getTestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { configureTestBed } from '../../../../testing/test-bed';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { UserService } from './user.service';
@@ -11,10 +9,6 @@ import { JwtService } from './jwt.service';
 import { User } from '../user.model';
 
 describe('UserService', () => {
-  beforeAll(() => {
-    getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
-  });
-
   let service: UserService;
   let httpMock: HttpTestingController;
   let jwtService: any;
@@ -38,8 +32,7 @@ describe('UserService', () => {
       navigate: vi.fn(),
     };
 
-    TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+    configureTestBed({
       providers: [UserService, { provide: JwtService, useValue: jwtService }, { provide: Router, useValue: router }],
     });
 

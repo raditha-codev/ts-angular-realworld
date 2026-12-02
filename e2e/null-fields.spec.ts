@@ -3,6 +3,7 @@ import { register, login, generateUniqueUser } from './helpers/auth';
 import { registerUserViaAPI, updateUserViaAPI, createArticleViaAPI } from './helpers/api';
 import { createArticle, generateUniqueArticle } from './helpers/articles';
 import { addComment } from './helpers/comments';
+import { getToken } from './helpers/debug';
 
 /**
  * Tests for null/empty image and bio field handling.
@@ -130,19 +131,18 @@ test.describe('Null/Empty Image and Bio Handling', () => {
     await expect(page.locator('textarea[formControlName="bio"]')).toHaveValue('');
   });
 
-  test('default avatar should display on other user articles in feed', async ({ page, request }) => {
-    // Create a user with no image who has an article
+  test('default avatar should display on article previews in feed', async ({ page }) => {
+    // The live API scopes content to the user who created it, so the article
+    // must be created and viewed by the same user (who has no image).
     const author = generateUniqueUser();
-    const token = await registerUserViaAPI(request, author);
+    await register(page, author.username, author.email, author.password);
+    const token = await getToken(page);
     const uniqueId = Date.now();
-    await createArticleViaAPI(request, token, {
+    await createArticleViaAPI(page.request, token!, {
       title: `Null avatar test ${uniqueId}`,
       description: `Description ${uniqueId}`,
       body: `Body content ${uniqueId}`,
     });
-    // View the article as a different user and check the author avatar
-    const viewer = generateUniqueUser();
-    await register(page, viewer.username, viewer.email, viewer.password);
     await page.goto('/', { waitUntil: 'load' });
     // Find the article in the global feed
     await page.locator('a.nav-link', { hasText: 'Global Feed' }).click();

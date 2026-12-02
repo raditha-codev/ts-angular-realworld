@@ -1,18 +1,12 @@
-import 'zone.js';
-import 'zone.js/testing';
-import { describe, it, expect, beforeEach, afterEach, beforeAll, vi } from 'vitest';
-import { TestBed, getTestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { configureTestBed } from '../../../../testing/test-bed';
 import { firstValueFrom } from 'rxjs';
 import { CommentsService } from './comments.service';
 import { Comment } from '../models/comment.model';
 
 describe('CommentsService', () => {
-  beforeAll(() => {
-    getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
-  });
-
   let service: CommentsService;
   let httpMock: HttpTestingController;
 
@@ -20,7 +14,6 @@ describe('CommentsService', () => {
     id: '1',
     body: 'Test comment',
     createdAt: '2024-01-01',
-    updatedAt: '2024-01-02',
     author: {
       username: 'testuser',
       bio: 'Test bio',
@@ -39,10 +32,7 @@ describe('CommentsService', () => {
   ];
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [CommentsService],
-    });
+    configureTestBed({ providers: [CommentsService] });
 
     service = TestBed.inject(CommentsService);
     httpMock = TestBed.inject(HttpTestingController);

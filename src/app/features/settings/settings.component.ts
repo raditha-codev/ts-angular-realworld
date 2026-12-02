@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { User } from '../../core/auth/user.model';
 import { UserService } from '../../core/auth/services/user.service';
@@ -28,10 +28,7 @@ export default class SettingsComponent implements OnInit {
     username: new FormControl('', { nonNullable: true }),
     bio: new FormControl('', { nonNullable: true }),
     email: new FormControl('', { nonNullable: true }),
-    password: new FormControl('', {
-      validators: [Validators.required],
-      nonNullable: true,
-    }),
+    password: new FormControl('', { nonNullable: true }),
   });
   errors = signal<Errors | null>(null);
   isSubmitting = signal(false);
@@ -60,8 +57,11 @@ export default class SettingsComponent implements OnInit {
   submitForm() {
     this.isSubmitting.set(true);
 
+    // An empty password means "keep the current one"; the API rejects empty strings.
+    const { password, ...profile } = this.settingsForm.getRawValue();
+
     this.userService
-      .update(this.settingsForm.value)
+      .update(password ? { ...profile, password } : profile)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ user }) => void this.router.navigate(['/profile/', user.username]),
