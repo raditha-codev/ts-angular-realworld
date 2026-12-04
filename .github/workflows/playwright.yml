@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [ main, master ]
 
+# Both e2e workflows share api.realworld.show, which gives sessions created in the
+# same second the same token, so they must not run at the same time.
+concurrency:
+  group: live-realworld-api
+  cancel-in-progress: false
+
 jobs:
   test:
     timeout-minutes: 60

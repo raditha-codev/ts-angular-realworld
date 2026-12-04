@@ -16,7 +16,7 @@ export default defineConfig({
 
   use: {
     baseURL: 'http://localhost:4200',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
 
     // Aggressive timeouts - if something takes >5s, it's a real problem
