@@ -1,4 +1,5 @@
 import { APIRequestContext } from '@playwright/test';
+import { MAX_TOKEN_ATTEMPTS, markTokenIssued, tokenBelongsTo, waitForTokenWindow } from './session';
 
 const API_BASE = 'https://api.realworld.show/api';
 
@@ -8,37 +9,50 @@ export interface UserCredentials {
   username: string;
 }
 
+async function postAuth(request: APIRequestContext, path: string, user: Partial<UserCredentials>) {
+  await waitForTokenWindow();
+  const response = await request.post(`${API_BASE}${path}`, { data: { user } });
+  markTokenIssued();
+  return response;
+}
+
+/**
+ * Logs in until the returned token belongs to `user.username`.
+ * See helpers/session.ts for why a fresh token can end up with another user.
+ */
+async function ensureOwnToken(request: APIRequestContext, token: string, user: UserCredentials): Promise<string> {
+  for (let attempt = 1; attempt <= MAX_TOKEN_ATTEMPTS; attempt++) {
+    if (await tokenBelongsTo(request, token, user.username)) return token;
+    if (attempt === MAX_TOKEN_ATTEMPTS) break;
+    const response = await postAuth(request, '/users/login', { email: user.email, password: user.password });
+    if (!response.ok()) {
+      throw new Error(`Failed to login: ${response.status()}`);
+    }
+    token = (await response.json()).user.token;
+  }
+  throw new Error(`Token for ${user.username} kept colliding with another user's token`);
+}
+
 export async function registerUserViaAPI(request: APIRequestContext, user: UserCredentials): Promise<string> {
-  const response = await request.post(`${API_BASE}/users`, {
-    data: {
-      user: {
-        username: user.username,
-        email: user.email,
-        password: user.password,
-      },
-    },
+  const response = await postAuth(request, '/users', {
+    username: user.username,
+    email: user.email,
+    password: user.password,
   });
   if (!response.ok()) {
     throw new Error(`Failed to register user: ${response.status()}`);
   }
   const data = await response.json();
-  return data.user.token;
+  return ensureOwnToken(request, data.user.token, user);
 }
 
 export async function loginUserViaAPI(request: APIRequestContext, email: string, password: string): Promise<string> {
-  const response = await request.post(`${API_BASE}/users/login`, {
-    data: {
-      user: {
-        email,
-        password,
-      },
-    },
-  });
+  const response = await postAuth(request, '/users/login', { email, password });
   if (!response.ok()) {
     throw new Error(`Failed to login: ${response.status()}`);
   }
   const data = await response.json();
-  return data.user.token;
+  return ensureOwnToken(request, data.user.token, { email, password, username: data.user.username });
 }
 
 export async function createArticleViaAPI(
