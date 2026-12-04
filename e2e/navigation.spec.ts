@@ -73,8 +73,9 @@ test.describe('Navigation and Filtering', () => {
     // Navigate directly to the unique tag route so we always verify our own article
     await page.goto(`/tag/${uniqueTag}`, { waitUntil: 'load' });
 
-    // Should see the tag filter active and the test's own article listed
+    // Should see the tag filter active and only the article with this unique tag listed
     await expect(page.locator('.feed-toggle .nav-link.active')).toContainText(uniqueTag);
+    await expect(page.locator('.article-preview')).toHaveCount(1);
     await expect(page.getByRole('heading', { name: article.title })).toBeVisible();
   });
 

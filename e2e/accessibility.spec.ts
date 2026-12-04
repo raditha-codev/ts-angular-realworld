@@ -94,6 +94,12 @@ test.describe('Accessibility', () => {
     await expect(page.getByRole('heading', { name: article.title })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Post Comment' })).toBeVisible();
 
+    // Post a comment so ArticleCommentComponent (author avatar link) is also scanned
+    const commentText = 'Accessibility check comment';
+    await page.getByPlaceholder('Write a comment...').fill(commentText);
+    await page.getByRole('button', { name: 'Post Comment' }).click();
+    await expect(page.getByText(commentText)).toBeVisible();
+
     await expectNoSeriousOrCriticalViolations(page);
   });
 

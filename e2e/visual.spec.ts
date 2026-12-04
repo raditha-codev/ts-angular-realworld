@@ -40,17 +40,45 @@ test.describe('Visual regression', () => {
   });
 
   test('home page (logged out)', async ({ page }) => {
+    // Stub live feed and tags so the masked containers keep stable dimensions across runs.
+    await page.route('**/api/articles*', route =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          articles: [
+            {
+              slug: 'visual-baseline-article',
+              title: 'Visual Baseline Article',
+              description: 'Stable article stub for visual regression geometry.',
+              body: 'Body',
+              tagList: ['angular', 'testing'],
+              createdAt: '2026-01-01T00:00:00.000Z',
+              updatedAt: '2026-01-01T00:00:00.000Z',
+              favorited: false,
+              favoritesCount: 0,
+              author: { username: 'baseline', bio: null, image: null, following: false },
+            },
+          ],
+          articlesCount: 1,
+        }),
+      }),
+    );
+    await page.route('**/api/tags', route =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ tags: ['angular', 'testing', 'playwright'] }),
+      }),
+    );
+
     await page.goto('/', { waitUntil: 'load' });
     await expect(page.getByRole('heading', { name: 'conduit', exact: true })).toBeVisible();
-    await expect(
-      page.locator('app-article-preview').or(page.getByText('No articles are here... yet.')).first(),
-    ).toBeVisible();
-    await expect(
-      page.locator('.sidebar .tag-pill').or(page.getByText('No tags are here... yet.')).first(),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Visual Baseline Article' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'angular', exact: true })).toBeVisible();
     await waitForFonts(page);
 
-    // Feed list, pagination and popular tags come from the live API, so they are masked.
+    // Mask dynamic regions (feed list, dates, avatars, popular tags).
     await expect(page).toHaveScreenshot('home-logged-out.png', {
       ...screenshotOptions,
       fullPage: false,
