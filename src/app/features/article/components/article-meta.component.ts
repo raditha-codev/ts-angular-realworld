@@ -9,7 +9,7 @@ import { DefaultImagePipe } from '../../../shared/pipes/default-image.pipe';
   template: `
     <div class="article-meta">
       <a [routerLink]="['/profile', article.author.username]">
-        <img [src]="article.author.image | defaultImage" />
+        <img [src]="article.author.image | defaultImage" [alt]="article.author.username" />
       </a>
 
       <div class="info">

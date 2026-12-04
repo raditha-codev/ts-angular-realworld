@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 
 export interface ArticleData {
   title: string;
@@ -28,8 +28,8 @@ export async function createArticle(page: Page, article: ArticleData) {
 export async function editArticle(page: Page, slug: string, updates: Partial<ArticleData>) {
   await page.goto(`/editor/${slug}`, { waitUntil: 'load' });
 
-  // Wait for form to be populated before clearing/filling
-  await page.waitForSelector('input[formControlName="title"]');
+  // Wait for the async patchValue to populate the form, or it can overwrite our edits
+  await expect(page.locator('input[formControlName="title"]')).not.toHaveValue('');
 
   if (updates.title) {
     await page.fill('input[formControlName="title"]', '');

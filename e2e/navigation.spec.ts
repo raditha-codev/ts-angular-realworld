@@ -62,46 +62,21 @@ test.describe('Navigation and Filtering', () => {
     const user = generateUniqueUser();
     await register(page, user.username, user.email, user.password);
 
-    // Create article with specific tag
+    const uniqueTag = `tag${Date.now()}`;
     const article = {
       ...generateUniqueArticle(),
-      tags: ['playwright-test', 'automation'],
+      tags: [uniqueTag, 'automation'],
     };
 
     await createArticle(page, article);
 
-    // Go to home and wait for it to load
-    await page.goto('/', { waitUntil: 'load' });
+    // Navigate directly to the unique tag route so we always verify our own article
+    await page.goto(`/tag/${uniqueTag}`, { waitUntil: 'load' });
 
-    // Wait for the sidebar to be visible
-    await page.waitForSelector('.sidebar .tag-list', { timeout: 3000 });
-
-    // Wait for the specific tag to appear in Popular Tags sidebar (or use first available tag)
-    // Note: Custom tags might not appear immediately in Popular Tags
-    const tagExists = (await page.locator('.sidebar .tag-list .tag-pill:has-text("playwright-test")').count()) > 0;
-
-    if (tagExists) {
-      // Click on our custom tag
-      await page.click('.sidebar .tag-list .tag-pill:has-text("playwright-test")');
-
-      // Should see the tag filter active
-      await expect(page.locator('.nav-link:has-text("playwright-test")')).toBeVisible();
-
-      // Should show the article with that tag
-      await expect(page.locator(`h1:has-text("${article.title}")`)).toBeVisible();
-    } else {
-      // If custom tag doesn't appear, use an existing popular tag from the demo backend
-      await page.click('.sidebar .tag-list .tag-pill:first-child');
-
-      // Get the tag text that was clicked
-      const tagText = await page.locator('.sidebar .tag-list .tag-pill:first-child').textContent();
-
-      // Should see the tag filter active
-      await expect(page.locator(`.nav-link:has-text("${tagText?.trim()}")`)).toBeVisible();
-
-      // Should show articles with that tag
-      await expect(page.locator('.article-preview').first()).toBeVisible();
-    }
+    // Should see the tag filter active and only the article with this unique tag listed
+    await expect(page.locator('.feed-toggle .nav-link.active')).toContainText(uniqueTag);
+    await expect(page.locator('.article-preview')).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: article.title })).toBeVisible();
   });
 
   test('should switch between Global Feed and Your Feed', async ({ page }) => {
