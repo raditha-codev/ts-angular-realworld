@@ -19,7 +19,11 @@ import { DefaultImagePipe } from '../../../shared/pipes/default-image.pipe';
         </div>
         <div class="card-footer">
           <a class="comment-author" [routerLink]="['/profile', comment.author.username]">
-            <img [src]="comment.author.image | defaultImage" class="comment-author-img" />
+            <img
+              [src]="comment.author.image | defaultImage"
+              class="comment-author-img"
+              [alt]="comment.author.username"
+            />
           </a>
           &nbsp;
           <a class="comment-author" [routerLink]="['/profile', comment.author.username]">
